@@ -1,0 +1,284 @@
+{
+  "source": "MNI152_T1_1mm_brain.nii.gz",
+  "scale": 0.0245,
+  "mniZOffset": -8,
+  "mniYOffset": 16,
+  "volume": {
+    "dims": [
+      91,
+      109,
+      91
+    ],
+    "voxelSizeMm": 2,
+    "mniOrigin": [
+      90,
+      -126,
+      -72
+    ],
+    "file": "mni152_volume.bin"
+  },
+  "meshFile": "mni152_brain.bin",
+  "totalBytes": 5042080,
+  "regions": {
+    "frontal_l": {
+      "vertexCount": 16749,
+      "indexCount": 98604,
+      "posOffset": 0,
+      "normOffset": 200988,
+      "sulcOffset": 401976,
+      "intOffset": 418728,
+      "idxOffset": 435480,
+      "centroid": [
+        0.618,
+        0.405,
+        0.93
+      ],
+      "bounds": {
+        "min": [
+          -0.015,
+          -0.913,
+          -0.412
+        ],
+        "max": [
+          1.632,
+          1.728,
+          2.131
+        ]
+      }
+    },
+    "frontal_r": {
+      "vertexCount": 17781,
+      "indexCount": 104868,
+      "posOffset": 829896,
+      "normOffset": 1043268,
+      "sulcOffset": 1256640,
+      "intOffset": 1274424,
+      "idxOffset": 1292208,
+      "centroid": [
+        -0.656,
+        0.398,
+        0.938
+      ],
+      "bounds": {
+        "min": [
+          -1.665,
+          -0.987,
+          -0.411
+        ],
+        "max": [
+          0.015,
+          1.74,
+          2.153
+        ]
+      }
+    },
+    "parietal_l": {
+      "vertexCount": 9865,
+      "indexCount": 57297,
+      "posOffset": 1711680,
+      "normOffset": 1830060,
+      "sulcOffset": 1948440,
+      "intOffset": 1958308,
+      "idxOffset": 1968176,
+      "centroid": [
+        0.738,
+        0.79,
+        -0.606
+      ],
+      "bounds": {
+        "min": [
+          -0.014,
+          -0.291,
+          -1.514
+        ],
+        "max": [
+          1.678,
+          1.733,
+          0.327
+        ]
+      }
+    },
+    "parietal_r": {
+      "vertexCount": 9788,
+      "indexCount": 56925,
+      "posOffset": 2197364,
+      "normOffset": 2314820,
+      "sulcOffset": 2432276,
+      "intOffset": 2442064,
+      "idxOffset": 2451852,
+      "centroid": [
+        -0.755,
+        0.803,
+        -0.591
+      ],
+      "bounds": {
+        "min": [
+          -1.719,
+          -0.292,
+          -1.512
+        ],
+        "max": [
+          0.015,
+          1.753,
+          0.329
+        ]
+      }
+    },
+    "temporal_l": {
+      "vertexCount": 9786,
+      "indexCount": 55698,
+      "posOffset": 2679552,
+      "normOffset": 2796984,
+      "sulcOffset": 2914416,
+      "intOffset": 2924204,
+      "idxOffset": 2933992,
+      "centroid": [
+        0.789,
+        -0.579,
+        -0.077
+      ],
+      "bounds": {
+        "min": [
+          -0.016,
+          -1.412,
+          -1.342
+        ],
+        "max": [
+          1.683,
+          0.411,
+          0.973
+        ]
+      }
+    },
+    "temporal_r": {
+      "vertexCount": 10128,
+      "indexCount": 57951,
+      "posOffset": 3156784,
+      "normOffset": 3278320,
+      "sulcOffset": 3399856,
+      "intOffset": 3409984,
+      "idxOffset": 3420112,
+      "centroid": [
+        -0.85,
+        -0.619,
+        0
+      ],
+      "bounds": {
+        "min": [
+          -1.722,
+          -1.382,
+          -1.345
+        ],
+        "max": [
+          0.017,
+          0.419,
+          1.011
+        ]
+      }
+    },
+    "occipital_l": {
+      "vertexCount": 5102,
+      "indexCount": 29130,
+      "posOffset": 3651916,
+      "normOffset": 3713140,
+      "sulcOffset": 3774364,
+      "intOffset": 3779468,
+      "idxOffset": 3784572,
+      "centroid": [
+        0.563,
+        0.156,
+        -1.689
+      ],
+      "bounds": {
+        "min": [
+          -0.015,
+          -0.691,
+          -2.185
+        ],
+        "max": [
+          1.474,
+          1.171,
+          -1.107
+        ]
+      }
+    },
+    "occipital_r": {
+      "vertexCount": 5028,
+      "indexCount": 28935,
+      "posOffset": 3901092,
+      "normOffset": 3961428,
+      "sulcOffset": 4021764,
+      "intOffset": 4026792,
+      "idxOffset": 4031820,
+      "centroid": [
+        -0.528,
+        0.117,
+        -1.685
+      ],
+      "bounds": {
+        "min": [
+          -1.458,
+          -0.657,
+          -2.159
+        ],
+        "max": [
+          0.008,
+          1.203,
+          -1.11
+        ]
+      }
+    },
+    "cerebellum": {
+      "vertexCount": 14533,
+      "indexCount": 85032,
+      "posOffset": 4147560,
+      "normOffset": 4321956,
+      "sulcOffset": 4496352,
+      "intOffset": 4510888,
+      "idxOffset": 4525424,
+      "centroid": [
+        0.015,
+        -1.039,
+        -1.089
+      ],
+      "bounds": {
+        "min": [
+          -1.44,
+          -1.926,
+          -1.917
+        ],
+        "max": [
+          1.433,
+          -0.323,
+          -0.402
+        ]
+      }
+    },
+    "brainstem": {
+      "vertexCount": 3673,
+      "indexCount": 20256,
+      "posOffset": 4865552,
+      "normOffset": 4909628,
+      "sulcOffset": 4953704,
+      "intOffset": 4957380,
+      "idxOffset": 4961056,
+      "centroid": [
+        0.013,
+        -1.021,
+        -0.315
+      ],
+      "bounds": {
+        "min": [
+          -0.455,
+          -1.925,
+          -0.748
+        ],
+        "max": [
+          0.457,
+          -0.466,
+          0.217
+        ]
+      }
+    }
+  }
+}

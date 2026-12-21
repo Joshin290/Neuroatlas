@@ -1,0 +1,19 @@
+{
+  "name": "NeuroAtlas 3D — Explorador Cerebral Interactivo",
+  "short_name": "NeuroAtlas 3D",
+  "description": "Visualización 3D interactiva del cerebro humano con mallas FreeSurfer (68 áreas Desikan-Killiany + subcortical) y cortes reales MRI T1 MNI152.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050811" />
+    <meta
+      name="description"
+      content="Explorador 3D interactivo del cerebro humano con superficies FreeSurfer (68 áreas corticales Desikan-Killiany + estructuras subcorticales) y cortes MRI T1 MNI152."
+    />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>NeuroAtlas 3D — Explorador Interactivo del Cerebro Humano</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D WebGL Viewport -->
+      <div id="canvas-container" aria-label="Visualización 3D interactiva del cerebro"></div>
+
+      <!-- 3D Projected Labels Overlay -->
+      <div id="labels-layer" class="labels-layer"></div>
+
+      <!-- Hover Tooltip -->
+      <div id="hover-tooltip" class="hover-tooltip hidden" role="tooltip">
+        <span class="tooltip-dot"></span>
+        <div class="tooltip-text">
+          <div class="tooltip-title"></div>
+          <div class="tooltip-parcel hidden"></div>
+          <div class="tooltip-sub"></div>
+        </div>
+      </div>
+
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path
+                d="M14 5C10.8 5 8.5 6.8 7.8 9.2C6 9.8 4.8 11.5 4.8 13.5C4.8 15.2 5.7 16.7 7.1 17.5C7 19.8 8.7 22 11.4 22C12.5 22 13.4 21.6 14 21V5Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M14 5C17.2 5 19.5 6.8 20.2 9.2C22 9.8 23.2 11.5 23.2 13.5C23.2 15.2 22.3 16.7 20.9 17.5C21 19.8 19.3 22 16.6 22C15.5 22 14.6 21.6 14 21V5Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="10.2" cy="12" r="1.2" fill="currentColor" />
+              <circle cx="17.8" cy="12" r="1.2" fill="currentColor" />
+              <circle cx="10.5" cy="16.5" r="1.1" fill="currentColor" />
+              <circle cx="17.5" cy="16.5" r="1.1" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">NeuroAtlas <span class="accent">3D</span></h1>
+              <span id="mni-badge" class="mni-badge hidden" title="Modelo real reconstruido desde MNI152 T1 1 mm">MNI152 · 1 mm T1</span>
+            </div>
+            <p class="brand-subtitle">Explorador Anatómico Cerebral</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <div class="view-mode-pills" role="group" aria-label="Modo de visualización">
+            <button class="pill-btn active" data-render-mode="functional" title="Colores por lóbulo y sistema">
+              Lóbulos
+            </button>
+            <button class="pill-btn" data-render-mode="atlas" title="Parcelación cortical Desikan-Killiany (68 giros + subnúcleos)">
+              Atlas 68 Áreas
+            </button>
+            <button class="pill-btn" data-render-mode="anatomical" title="Tejido cerebral realista">
+              Anatómico
+            </button>
+            <button class="pill-btn" data-render-mode="xray" title="Corteza translúcida para ver estructuras internas">
+              Rayos X
+            </button>
+            <button class="pill-btn" data-render-mode="wireframe" title="Malla holográfica">
+              Holograma
+            </button>
+          </div>
+
+          <button id="btn-quiz" class="action-chip" title="Modo evaluación interactiva">
+            <span class="chip-icon">🎯</span>
+            <span>Modo Quiz</span>
+          </button>
+
+          <button id="btn-references" class="action-chip subtle-chip" title="Fuentes científicas, citas y licencias del modelo 3D">
+            <span class="chip-icon">📚</span>
+            <span class="chip-label">Referencias</span>
+          </button>
+
+          <button id="btn-toggle-left" class="icon-btn mobile-only" title="Mostrar/ocultar controles" aria-label="Panel de controles">
+            ☰
+          </button>
+        </div>
+      </header>
+
+      <!-- Left Control Panel -->
+      <aside id="left-panel" class="glass-panel left-panel">
+        <div class="panel-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="structures" role="tab" aria-selected="true">Estructuras</button>
+          <button class="tab-btn" data-tab="tools" role="tab" aria-selected="false">Herramientas</button>
+          <button class="tab-btn" data-tab="activity" role="tab" aria-selected="false">Actividad</button>
+        </div>
+
+        <!-- Tab 1: Structures List -->
+        <div id="tab-structures" class="tab-content active">
+          <div class="search-box">
+            <input
+              id="structure-search"
+              type="text"
+              placeholder="Buscar lóbulo, hipocampo, cerebelo..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="quick-visibility-row">
+            <button id="btn-show-all" class="mini-btn">Mostrar todo</button>
+            <button id="btn-peel-cortex" class="mini-btn">Ocultar corteza</button>
+            <button id="btn-left-hemi" class="mini-btn" title="Mostrar/ocultar hemisferio izquierdo">Hem. Izq.</button>
+            <button id="btn-right-hemi" class="mini-btn" title="Mostrar/ocultar hemisferio derecho">Hem. Der.</button>
+          </div>
+          <div id="structure-list" class="structure-list"></div>
+        </div>
+
+        <!-- Tab 2: Dissection & Slicing Tools -->
+        <div id="tab-tools" class="tab-content">
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-explode">Vista Explodida (Separación)</label>
+              <span id="val-explode" class="mono-val">0%</span>
+            </div>
+            <input id="slider-explode" type="range" min="0" max="100" value="0" />
+            <p class="control-hint">Separa los lóbulos y hemisferios para inspeccionar el sistema límbico.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-cortex-opacity">Opacidad de la Corteza</label>
+              <span id="val-cortex-opacity" class="mono-val">100%</span>
+            </div>
+            <input id="slider-cortex-opacity" type="range" min="8" max="100" value="100" />
+            <p class="control-hint">Haz translúcida la corteza externa para ver tálamo, hipocampo y tractos.</p>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label>Corte Anatómico (Plano de Sección)</label>
+            </div>
+            <div class="slice-buttons" role="group" aria-label="Plano de corte">
+              <button class="slice-btn active" data-slice="none">Ninguno</button>
+              <button class="slice-btn" data-slice="sagittal">Sagital</button>
+              <button class="slice-btn" data-slice="coronal">Coronal</button>
+              <button class="slice-btn" data-slice="axial">Axial</button>
+            </div>
+            <div id="slice-slider-wrap" class="slice-slider-wrap hidden">
+              <div class="control-header">
+                <label for="slider-slice-pos">Posición del corte</label>
+                <span id="val-slice-pos" class="mono-val">0.0</span>
+              </div>
+              <input id="slider-slice-pos" type="range" min="-100" max="100" value="0" />
+              <label class="checkbox-row">
+                <input id="chk-slice-invert" type="checkbox" />
+                <span>Invertir lado del corte</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="chk-mri-plane" type="checkbox" checked />
+                <span>Mostrar textura MRI T1 en el corte 3D</span>
+              </label>
+              <div id="mri-preview-box" class="mri-preview-box hidden">
+                <div class="mri-preview-header">
+                  <span class="mri-preview-title">MRI T1 Real</span>
+                  <span id="mri-coord-label" class="mono-val">X = 0 mm</span>
+                </div>
+                <canvas id="mri-preview-canvas" width="218" height="182"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="control-group toggles-stack">
+            <label class="toggle-row">
+              <span>Etiquetas anatómicas 3D</span>
+              <input id="chk-labels" type="checkbox" />
+              <span class="toggle-switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Tractos y actividad neuronal</span>
+              <input id="chk-tracts" type="checkbox" checked />
+              <span class="toggle-switch"></span>
+            </label>
+            <label class="toggle-row">
+              <span>Rotación automática suave</span>
+              <input id="chk-autorotate" type="checkbox" checked />
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab 3: Functional Neural Activity -->
+        <div id="tab-activity" class="tab-content">
+          <p class="section-intro">
+            Simula en tiempo real qué regiones cerebrales y tractos de sustancia blanca se activan durante distintas tareas cognitivas.
+          </p>
+          <div id="scenario-list" class="scenario-list"></div>
+          <div id="scenario-detail" class="scenario-detail"></div>
+        </div>
+      </aside>
+
+      <!-- Right Inspector Panel -->
+      <aside id="right-panel" class="glass-panel right-panel collapsed">
+        <div class="inspector-header">
+          <div class="inspector-badge-row">
+            <span id="inspector-category" class="badge">Corteza Cerebral</span>
+            <span id="inspector-hemi" class="badge subtle">Hemisferio Izquierdo</span>
+          </div>
+          <button id="btn-close-inspector" class="icon-btn" title="Cerrar panel" aria-label="Cerrar panel">✕</button>
+        </div>
+
+        <div id="inspector-body" class="inspector-body">
+          <h2 id="inspector-title" class="inspector-title">Selecciona una región</h2>
+          <p id="inspector-latin" class="inspector-latin"></p>
+
+          <div id="inspector-parcel-box" class="parcel-highlight-card hidden">
+            <div class="parcel-card-tag">Giro / Subestructura Exacta</div>
+            <div id="inspector-parcel-name" class="parcel-card-name"></div>
+            <div id="inspector-parcel-ba" class="parcel-card-ba"></div>
+            <p id="inspector-parcel-fn" class="parcel-card-fn"></p>
+          </div>
+
+          <div class="inspector-actions">
+            <button id="btn-focus-region" class="btn-primary-sm">Enfocar</button>
+            <button id="btn-isolate-region" class="btn-secondary-sm">Aislar</button>
+            <button id="btn-toggle-region-vis" class="btn-secondary-sm">Ocultar</button>
+          </div>
+
+          <p id="inspector-desc" class="inspector-desc"></p>
+
+          <div class="inspector-section">
+            <h3>Funciones Principales</h3>
+            <ul id="inspector-functions" class="functions-list"></ul>
+          </div>
+
+          <div class="inspector-section">
+            <h3>Referencia Anatómica</h3>
+            <div id="inspector-brodmann" class="meta-box"></div>
+          </div>
+
+          <div class="inspector-section">
+            <h3>Conexiones Principales</h3>
+            <div id="inspector-connections" class="connection-chips"></div>
+          </div>
+
+          <div class="inspector-section">
+            <h3>Nota Clínica</h3>
+            <p id="inspector-clinical" class="clinical-note"></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Quiz Banner Overlay -->
+      <div id="quiz-banner" class="quiz-banner hidden" role="dialog" aria-label="Modo Quiz Anatómico">
+        <div class="quiz-top">
+          <span class="quiz-badge">🎯 Modo Quiz Interactivo</span>
+          <span id="quiz-score" class="quiz-score">Puntuación: 0 / 0</span>
+          <button id="btn-exit-quiz" class="icon-btn" title="Salir del Quiz">✕</button>
+        </div>
+        <p id="quiz-prompt" class="quiz-prompt">Haz clic en el modelo 3D sobre la estructura solicitada...</p>
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+        <div class="quiz-controls">
+          <button id="btn-quiz-hint" class="mini-btn">Pista (abrir corteza)</button>
+          <button id="btn-quiz-next" class="btn-primary-sm">Siguiente pregunta →</button>
+        </div>
+      </div>
+
+      <!-- References & Attribution Modal -->
+      <div id="references-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="refs-modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <span class="badge">Fuentes Científicas y Licencias</span>
+              <h2 id="refs-modal-title" class="modal-title">Referencias del Modelo 3D</h2>
+            </div>
+            <button id="btn-close-references" class="icon-btn" title="Cerrar referencias" aria-label="Cerrar referencias">✕</button>
+          </div>
+
+          <div class="modal-body">
+            <p class="refs-intro">
+              <strong>NeuroAtlas 3D</strong> integra geometría neuroanatómica real de ultra-alta definición junto con un volumen estereotáctico de resonancia magnética T1, procedentes de las siguientes dos fuentes científicas:
+            </p>
+
+            <!-- Source 1: Brainder / FreeSurfer -->
+            <section class="ref-source-card">
+              <div class="ref-source-head">
+                <div class="ref-source-num">1</div>
+                <div>
+                  <h3>Superficies 3D Corticales y Subcorticales — Brainder (FreeSurfer)</h3>
+                  <p class="ref-source-sub">
+                    Autor: <strong>Anderson M. Winkler</strong> ·
+                    <a href="https://brainder.org/brain-for-blender" target="_blank" rel="noopener noreferrer">brainder.org/brain-for-blender</a>
+                  </p>
+                </div>
+                <a
+                  class="license-pill"
+                  href="https://creativecommons.org/licenses/by-sa/3.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Creative Commons Attribution-ShareAlike 3.0 Unported"
+                >
+                  CC BY-SA 3.0
+                </a>
+              </div>
+              <p class="ref-usage">
+                <strong>Uso en el modelo:</strong> 68 áreas corticales reales del atlas <em>Desikan-Killiany</em> (<code>pial_DK</code>) y 30 mallas subcorticales/ventriculares reales (<code>subcortical</code>: cerebelo, tronco encefálico, cuerpo calloso, tálamo, hipocampo, amígdala, ganglios basales, diencéfalo ventral y sistema ventricular; 845 972 triángulos).
+              </p>
+              <ul class="ref-citations">
+                <li>
+                  <strong>Desikan RS, Ségonne F, Fischl B, Quinn BT, Dickerson BC, Blacker D, Buckner RL, Dale AM, Maguire RP, Hyman BT, Albert MS, Killiany RJ</strong> (2006).
+                  <a href="https://doi.org/10.1016/j.neuroimage.2006.01.021" target="_blank" rel="noopener noreferrer">
+                    An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest.
+                  </a>
+                  <em>NeuroImage</em>, 31(3), 968–980.
+                </li>
+                <li>
+                  <strong>Fischl B, Salat DH, Busa E, Albert M, Dieterich M, Haselgrove C, van der Kouwe A, Killiany R, Kennedy D, Klaveness S, Montillo A, Makris N, Rosen B, Dale AM</strong> (2002).
+                  <a href="https://doi.org/10.1016/S0896-6273(02)00569-X" target="_blank" rel="noopener noreferrer">
+                    Whole brain segmentation: automated labeling of neuroanatomical structures in the human brain.
+                  </a>
+                  <em>Neuron</em>, 33(3), 341–355.
+                </li>
+                <li class="ref-related">
+                  <em>Otros atlas del mismo repositorio Brainder:</em> Destrieux et al. (2010), <em>NeuroImage</em> 53(1):1–15; Klein &amp; Tourville (2012), <em>Front Neurosci</em> 6:171.
+                </li>
+              </ul>
+              <p class="ref-license-note">
+                Atribución requerida: Los modelos 3D originales de Brainder son obra de Anderson Winkler bajo licencia
+                <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)</a>.
+              </p>
+            </section>
+
+            <!-- Source 2: MNI152 / ICBM 152 -->
+            <section class="ref-source-card">
+              <div class="ref-source-head">
+                <div class="ref-source-num">2</div>
+                <div>
+                  <h3>Volumen de Resonancia Magnética T1 — Atlas MNI152 (ICBM 152 / FSL)</h3>
+                  <p class="ref-source-sub">
+                    <strong>Montreal Neurological Institute (MNI) · McGill University / ICBM</strong> ·
+                    <a href="https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/" target="_blank" rel="noopener noreferrer">nist.mni.mcgill.ca</a>
+                  </p>
+                </div>
+                <span class="license-pill mni">MNI152 · 1 mm</span>
+              </div>
+              <p class="ref-usage">
+                <strong>Uso en el modelo:</strong> Volumen estructural T1 isotrópico de 1 mm (<code>MNI152_T1_1mm_brain.nii.gz</code> y máscara cerebral) empleado para los cortes anatómicos reales de resonancia magnética en vivo (Sagital, Coronal y Axial) y la alineación al sistema estereotáctico MNI en milímetros.
+              </p>
+              <ul class="ref-citations">
+                <li>
+                  <strong>Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL</strong>; Brain Development Cooperative Group (2011).
+                  <a href="https://doi.org/10.1016/j.neuroimage.2010.07.033" target="_blank" rel="noopener noreferrer">
+                    Unbiased average age-appropriate atlases for pediatric studies.
+                  </a>
+                  <em>NeuroImage</em>, 54(1), 313–327. <em>(y Fonov et al., 2009, NeuroImage 47 Suppl 1:S102).</em>
+                </li>
+                <li>
+                  <strong>Mazziotta J, Toga A, Evans A, Fox P, Lancaster J, Zilles K, Woods R, Paus T, Simpson G, Pike B, Holmes C, Collins L, Thompson P, MacDonald D, Iacoboni M, Schormann T, Amunts K, Palomero-Gallagher N, Geyer S, Parsons L, Narr K, Kabani N, Le Goualher G, Boomsma D, Cannon T, Kawashima R, Mazoyer B</strong> (2001).
+                  <a href="https://doi.org/10.1098/rstb.2001.0915" target="_blank" rel="noopener noreferrer">
+                    A probabilistic atlas and reference system for the human brain: International Consortium for Brain Mapping (ICBM).
+                  </a>
+                  <em>Philos Trans R Soc Lond B Biol Sci</em>, 356(1412), 1293–1322.
+                </li>
+                <li>
+                  <strong>Grabner G, Janke AL, Budge MM, Smith D, Pruessner J, Collins DL</strong> (2006).
+                  <a href="https://doi.org/10.1007/11866763_8" target="_blank" rel="noopener noreferrer">
+                    Symmetric atlasing and model based segmentation: an application to the hippocampus in older adults.
+                  </a>
+                  <em>MICCAI</em>, 9(Pt 2), 58–66.
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="modal-footer">
+            <span id="refs-copy-status" class="refs-copy-status"></span>
+            <button id="btn-copy-refs" class="btn-secondary-sm" type="button">Copiar citas</button>
+            <button id="btn-close-references-foot" class="btn-primary-sm" type="button">Entendido</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Camera Bar -->
+      <footer class="bottom-bar">
+        <div class="camera-presets" role="group" aria-label="Vistas de cámara">
+          <button class="cam-btn" data-cam="lateral-left">Lateral Izq.</button>
+          <button class="cam-btn" data-cam="lateral-right">Lateral Der.</button>
+          <button class="cam-btn" data-cam="frontal">Frontal</button>
+          <button class="cam-btn" data-cam="posterior">Posterior</button>
+          <button class="cam-btn" data-cam="superior">Superior</button>
+          <button class="cam-btn" data-cam="inferior">Inferior</button>
+          <button class="cam-btn accent" data-cam="reset">Restablecer</button>
+        </div>
+        <div class="controls-legend">
+          <span><strong>Arrastrar:</strong> Rotar</span>
+          <span><strong>Rueda:</strong> Zoom</span>
+          <span><strong>Clic:</strong> Inspeccionar</span>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

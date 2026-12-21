@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.local
+
+# Raw neuroanatomy source datasets at project root (keep public/brainder/!)
+/brainder/
+/MNI_152-*/
+
+# Unused intermediate fallback mesh (production uses brainder_brain.zbin + mni152_volume.bin)
+public/mni/mni152_brain.bin
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

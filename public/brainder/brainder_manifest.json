@@ -1,0 +1,677 @@
+{
+  "source": "FreeSurfer Brainder (pial_DK 68 areas + subcortical)",
+  "totalVertices": 483917,
+  "totalTriangles": 845972,
+  "rawBytes": 10399032,
+  "compressedBytes": 8192940,
+  "meshFile": "brainder_brain.zbin",
+  "parcels": [
+    "lh_superiorfrontal",
+    "lh_rostralmiddlefrontal",
+    "lh_caudalmiddlefrontal",
+    "lh_parsopercularis",
+    "lh_parstriangularis",
+    "lh_parsorbitalis",
+    "lh_lateralorbitofrontal",
+    "lh_medialorbitofrontal",
+    "lh_precentral",
+    "lh_paracentral",
+    "lh_frontalpole",
+    "lh_superiorparietal",
+    "lh_inferiorparietal",
+    "lh_supramarginal",
+    "lh_postcentral",
+    "lh_precuneus",
+    "lh_superiortemporal",
+    "lh_middletemporal",
+    "lh_inferiortemporal",
+    "lh_bankssts",
+    "lh_fusiform",
+    "lh_transversetemporal",
+    "lh_entorhinal",
+    "lh_temporalpole",
+    "lh_parahippocampal",
+    "lh_lateraloccipital",
+    "lh_lingual",
+    "lh_cuneus",
+    "lh_pericalcarine",
+    "lh_rostralanteriorcingulate",
+    "lh_caudalanteriorcingulate",
+    "lh_posteriorcingulate",
+    "lh_isthmuscingulate",
+    "lh_insula",
+    "rh_superiorfrontal",
+    "rh_rostralmiddlefrontal",
+    "rh_caudalmiddlefrontal",
+    "rh_parsopercularis",
+    "rh_parstriangularis",
+    "rh_parsorbitalis",
+    "rh_lateralorbitofrontal",
+    "rh_medialorbitofrontal",
+    "rh_precentral",
+    "rh_paracentral",
+    "rh_frontalpole",
+    "rh_superiorparietal",
+    "rh_inferiorparietal",
+    "rh_supramarginal",
+    "rh_postcentral",
+    "rh_precuneus",
+    "rh_superiortemporal",
+    "rh_middletemporal",
+    "rh_inferiortemporal",
+    "rh_bankssts",
+    "rh_fusiform",
+    "rh_transversetemporal",
+    "rh_entorhinal",
+    "rh_temporalpole",
+    "rh_parahippocampal",
+    "rh_lateraloccipital",
+    "rh_lingual",
+    "rh_cuneus",
+    "rh_pericalcarine",
+    "rh_rostralanteriorcingulate",
+    "rh_caudalanteriorcingulate",
+    "rh_posteriorcingulate",
+    "rh_isthmuscingulate",
+    "rh_insula",
+    "cc_anterior",
+    "cc_mid_anterior",
+    "cc_central",
+    "cc_mid_posterior",
+    "cc_posterior",
+    "thalamus_l",
+    "thalamus_r",
+    "hippocampus_l",
+    "hippocampus_r",
+    "amygdala_l",
+    "amygdala_r",
+    "caudate_l",
+    "caudate_r",
+    "putamen_l",
+    "putamen_r",
+    "pallidum_l",
+    "pallidum_r",
+    "accumbens_l",
+    "accumbens_r",
+    "ventral_dc_l",
+    "ventral_dc_r",
+    "lat_ventricle_l",
+    "lat_ventricle_r",
+    "inf_lat_vent_l",
+    "inf_lat_vent_r",
+    "third_ventricle",
+    "fourth_ventricle",
+    "cerebellum_l",
+    "cerebellum_r",
+    "brainstem"
+  ],
+  "regions": {
+    "frontal_l": {
+      "vertexCount": 63976,
+      "indexCount": 324930,
+      "indexType": "u16",
+      "posOffset": 0,
+      "normOffset": 383856,
+      "sulcOffset": 575784,
+      "parcelOffset": 639760,
+      "idxOffset": 703736,
+      "bounds": {
+        "min": [
+          -0.0865,
+          -0.7275,
+          -0.9065
+        ],
+        "max": [
+          1.5966,
+          1.7885,
+          2.1475
+        ]
+      },
+      "centroid": [
+        0.614,
+        0.537,
+        0.842
+      ]
+    },
+    "parietal_l": {
+      "vertexCount": 43823,
+      "indexCount": 225519,
+      "indexType": "u16",
+      "posOffset": 1353596,
+      "normOffset": 1616536,
+      "sulcOffset": 1748008,
+      "parcelOffset": 1791832,
+      "idxOffset": 1835656,
+      "bounds": {
+        "min": [
+          -0.0524,
+          -0.2909,
+          -2.0462
+        ],
+        "max": [
+          1.6635,
+          1.7145,
+          0.5581
+        ]
+      },
+      "centroid": [
+        0.747,
+        0.625,
+        -0.953
+      ]
+    },
+    "temporal_l": {
+      "vertexCount": 37853,
+      "indexCount": 181308,
+      "indexType": "u16",
+      "posOffset": 2286696,
+      "normOffset": 2513816,
+      "sulcOffset": 2627376,
+      "parcelOffset": 2665232,
+      "idxOffset": 2703088,
+      "bounds": {
+        "min": [
+          0.2172,
+          -1.3425,
+          -1.5977
+        ],
+        "max": [
+          1.715,
+          0.3936,
+          1.0446
+        ]
+      },
+      "centroid": [
+        1.123,
+        -0.527,
+        -0.315
+      ]
+    },
+    "occipital_l": {
+      "vertexCount": 20939,
+      "indexCount": 105036,
+      "indexType": "u16",
+      "posOffset": 3065704,
+      "normOffset": 3191340,
+      "sulcOffset": 3254160,
+      "parcelOffset": 3275100,
+      "idxOffset": 3296040,
+      "bounds": {
+        "min": [
+          -0.1041,
+          -1.0294,
+          -2.205
+        ],
+        "max": [
+          1.4603,
+          0.4443,
+          -0.698
+        ]
+      },
+      "centroid": [
+        0.432,
+        -0.385,
+        -1.609
+      ]
+    },
+    "cingulate_l": {
+      "vertexCount": 8798,
+      "indexCount": 38538,
+      "indexType": "u16",
+      "posOffset": 3506112,
+      "normOffset": 3558900,
+      "sulcOffset": 3585296,
+      "parcelOffset": 3594096,
+      "idxOffset": 3602896,
+      "bounds": {
+        "min": [
+          -0.0666,
+          -0.4568,
+          -1.0301
+        ],
+        "max": [
+          0.3963,
+          0.9514,
+          1.6451
+        ]
+      },
+      "centroid": [
+        0.11,
+        0.339,
+        0.12
+      ]
+    },
+    "insula_l": {
+      "vertexCount": 4696,
+      "indexCount": 22737,
+      "indexType": "u16",
+      "posOffset": 3679972,
+      "normOffset": 3708148,
+      "sulcOffset": 3722236,
+      "parcelOffset": 3726932,
+      "idxOffset": 3731628,
+      "bounds": {
+        "min": [
+          0.502,
+          -0.6709,
+          -0.4255
+        ],
+        "max": [
+          1.1611,
+          0.3594,
+          1.0383
+        ]
+      },
+      "centroid": [
+        0.899,
+        -0.068,
+        0.318
+      ]
+    },
+    "frontal_r": {
+      "vertexCount": 65329,
+      "indexCount": 329784,
+      "indexType": "u16",
+      "posOffset": 3777104,
+      "normOffset": 4169080,
+      "sulcOffset": 4365068,
+      "parcelOffset": 4430400,
+      "idxOffset": 4495732,
+      "bounds": {
+        "min": [
+          -1.7033,
+          -0.7699,
+          -0.8417
+        ],
+        "max": [
+          0.0438,
+          1.7589,
+          2.1805
+        ]
+      },
+      "centroid": [
+        -0.708,
+        0.469,
+        0.95
+      ]
+    },
+    "parietal_r": {
+      "vertexCount": 45950,
+      "indexCount": 237789,
+      "indexType": "u16",
+      "posOffset": 5155300,
+      "normOffset": 5431000,
+      "sulcOffset": 5568852,
+      "parcelOffset": 5614804,
+      "idxOffset": 5660756,
+      "bounds": {
+        "min": [
+          -1.7375,
+          -0.237,
+          -2.0388
+        ],
+        "max": [
+          0.0028,
+          1.7413,
+          0.4759
+        ]
+      },
+      "centroid": [
+        -0.816,
+        0.655,
+        -0.844
+      ]
+    },
+    "temporal_r": {
+      "vertexCount": 35857,
+      "indexCount": 172944,
+      "indexType": "u16",
+      "posOffset": 6136336,
+      "normOffset": 6351480,
+      "sulcOffset": 6459052,
+      "parcelOffset": 6494912,
+      "idxOffset": 6530772,
+      "bounds": {
+        "min": [
+          -1.764,
+          -1.4158,
+          -1.4466
+        ],
+        "max": [
+          -0.2771,
+          0.3688,
+          1.0775
+        ]
+      },
+      "centroid": [
+        -1.139,
+        -0.569,
+        -0.232
+      ]
+    },
+    "occipital_r": {
+      "vertexCount": 19868,
+      "indexCount": 98343,
+      "indexType": "u16",
+      "posOffset": 6876660,
+      "normOffset": 6995868,
+      "sulcOffset": 7055472,
+      "parcelOffset": 7075340,
+      "idxOffset": 7095208,
+      "bounds": {
+        "min": [
+          -1.3959,
+          -0.8989,
+          -2.1249
+        ],
+        "max": [
+          0.0239,
+          0.3773,
+          -0.6198
+        ]
+      },
+      "centroid": [
+        -0.483,
+        -0.318,
+        -1.506
+      ]
+    },
+    "cingulate_r": {
+      "vertexCount": 9437,
+      "indexCount": 41715,
+      "indexType": "u16",
+      "posOffset": 7291896,
+      "normOffset": 7348520,
+      "sulcOffset": 7376832,
+      "parcelOffset": 7386272,
+      "idxOffset": 7395712,
+      "bounds": {
+        "min": [
+          -0.4401,
+          -0.3644,
+          -0.9936
+        ],
+        "max": [
+          0.0174,
+          0.9737,
+          1.5595
+        ]
+      },
+      "centroid": [
+        -0.163,
+        0.4,
+        0.216
+      ]
+    },
+    "insula_r": {
+      "vertexCount": 4445,
+      "indexCount": 21345,
+      "indexType": "u16",
+      "posOffset": 7479144,
+      "normOffset": 7505816,
+      "sulcOffset": 7519152,
+      "parcelOffset": 7523600,
+      "idxOffset": 7528048,
+      "bounds": {
+        "min": [
+          -1.1965,
+          -0.6841,
+          -0.2862
+        ],
+        "max": [
+          -0.5757,
+          0.319,
+          1.0813
+        ]
+      },
+      "centroid": [
+        -0.92,
+        -0.124,
+        0.428
+      ]
+    },
+    "corpus_callosum": {
+      "vertexCount": 2890,
+      "indexCount": 17280,
+      "indexType": "u16",
+      "posOffset": 7570740,
+      "normOffset": 7588080,
+      "sulcOffset": 7596752,
+      "parcelOffset": 7599644,
+      "idxOffset": 7602536,
+      "bounds": {
+        "min": [
+          -0.0719,
+          -0.082,
+          -0.6263
+        ],
+        "max": [
+          0.0535,
+          0.4898,
+          1.0898
+        ]
+      },
+      "centroid": [
+        -0.009,
+        0.245,
+        0.208
+      ]
+    },
+    "thalamus": {
+      "vertexCount": 7144,
+      "indexCount": 42840,
+      "indexType": "u16",
+      "posOffset": 7637096,
+      "normOffset": 7679960,
+      "sulcOffset": 7701392,
+      "parcelOffset": 7708536,
+      "idxOffset": 7715680,
+      "bounds": {
+        "min": [
+          -0.6634,
+          -0.3625,
+          -0.5495
+        ],
+        "max": [
+          0.6643,
+          0.337,
+          0.3796
+        ]
+      },
+      "centroid": [
+        0.01,
+        -0.021,
+        -0.106
+      ]
+    },
+    "hippocampus": {
+      "vertexCount": 6954,
+      "indexCount": 41700,
+      "indexType": "u16",
+      "posOffset": 7801360,
+      "normOffset": 7843084,
+      "sulcOffset": 7863948,
+      "parcelOffset": 7870904,
+      "idxOffset": 7877860,
+      "bounds": {
+        "min": [
+          -0.9599,
+          -0.8574,
+          -0.7243
+        ],
+        "max": [
+          0.937,
+          -0.0749,
+          0.2523
+        ]
+      },
+      "centroid": [
+        -0.025,
+        -0.504,
+        -0.203
+      ]
+    },
+    "amygdala": {
+      "vertexCount": 2322,
+      "indexCount": 13908,
+      "indexType": "u16",
+      "posOffset": 7961260,
+      "normOffset": 7975192,
+      "sulcOffset": 7982160,
+      "parcelOffset": 7984484,
+      "idxOffset": 7986808,
+      "bounds": {
+        "min": [
+          -0.8462,
+          -0.8934,
+          0.046
+        ],
+        "max": [
+          0.8243,
+          -0.3813,
+          0.4068
+        ]
+      },
+      "centroid": [
+        0.01,
+        -0.6,
+        0.248
+      ]
+    },
+    "basal_ganglia": {
+      "vertexCount": 16632,
+      "indexCount": 99708,
+      "indexType": "u16",
+      "posOffset": 8014624,
+      "normOffset": 8114416,
+      "sulcOffset": 8164312,
+      "parcelOffset": 8180944,
+      "idxOffset": 8197576,
+      "bounds": {
+        "min": [
+          -0.9097,
+          -0.4498,
+          -0.356
+        ],
+        "max": [
+          0.9153,
+          0.4679,
+          0.9901
+        ]
+      },
+      "centroid": [
+        0.007,
+        -0.055,
+        0.422
+      ]
+    },
+    "hypothalamus": {
+      "vertexCount": 6246,
+      "indexCount": 37488,
+      "indexType": "u16",
+      "posOffset": 8396992,
+      "normOffset": 8434468,
+      "sulcOffset": 8453208,
+      "parcelOffset": 8459456,
+      "idxOffset": 8465704,
+      "bounds": {
+        "min": [
+          -0.7799,
+          -0.6397,
+          -0.3703
+        ],
+        "max": [
+          0.7784,
+          -0.1856,
+          0.4003
+        ]
+      },
+      "centroid": [
+        -0.005,
+        -0.387,
+        -0.013
+      ]
+    },
+    "ventricles": {
+      "vertexCount": 13940,
+      "indexCount": 83628,
+      "indexType": "u16",
+      "posOffset": 8540680,
+      "normOffset": 8624320,
+      "sulcOffset": 8666140,
+      "parcelOffset": 8680080,
+      "idxOffset": 8694020,
+      "bounds": {
+        "min": [
+          -0.9367,
+          -1.5684,
+          -1.1553
+        ],
+        "max": [
+          0.9145,
+          0.5006,
+          1.0487
+        ]
+      },
+      "centroid": [
+        0.014,
+        -0.156,
+        -0.182
+      ]
+    },
+    "cerebellum": {
+      "vertexCount": 58094,
+      "indexCount": 349020,
+      "indexType": "u16",
+      "posOffset": 8861276,
+      "normOffset": 9209840,
+      "sulcOffset": 9384124,
+      "parcelOffset": 9442220,
+      "idxOffset": 9500316,
+      "bounds": {
+        "min": [
+          -1.4681,
+          -1.9353,
+          -1.9707
+        ],
+        "max": [
+          1.525,
+          -0.2402,
+          -0.2218
+        ]
+      },
+      "centroid": [
+        0.067,
+        -1.214,
+        -1.104
+      ]
+    },
+    "brainstem": {
+      "vertexCount": 8724,
+      "indexCount": 52356,
+      "indexType": "u16",
+      "posOffset": 10198356,
+      "normOffset": 10250700,
+      "sulcOffset": 10276872,
+      "parcelOffset": 10285596,
+      "idxOffset": 10294320,
+      "bounds": {
+        "min": [
+          -0.4895,
+          -1.8054,
+          -0.763
+        ],
+        "max": [
+          0.4498,
+          -0.175,
+          0.0639
+        ]
+      },
+      "centroid": [
+        0.002,
+        -0.936,
+        -0.384
+      ]
+    }
+  }
+}
