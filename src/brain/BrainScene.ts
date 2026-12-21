@@ -22,6 +22,17 @@ import {
 } from './brainGeometry';
 import { getParcelColor } from '../data/dkParcels';
 import { loadBrainderData } from './brainderLoader';
+import { loadHeadLayersData } from './headLayersLoader';
+import {
+  OPTIC_PARCELS,
+  buildChoroidPlexus,
+  buildCircleOfWillis,
+  buildEyesAndOpticPathway,
+  buildFornixAndMammillary,
+  buildOlfactorySystem,
+  buildPinealGland,
+  buildPituitaryGland,
+} from './encephalicOrgans';
 import {
   MniSliceAxis,
   MniVolumeData,
@@ -44,6 +55,7 @@ interface RegionEntry {
   geoResult: RegionGeometryResult;
   mesh: THREE.Mesh;
   material: THREE.MeshPhysicalMaterial;
+  holoMaterial: THREE.ShaderMaterial;
   visible: boolean;
   targetPos: THREE.Vector3;
 }
@@ -100,7 +112,10 @@ export class BrainScene {
   private mriSliceMaterial: THREE.MeshBasicMaterial;
   private mriSliceTexture: THREE.CanvasTexture | null = null;
   private mniVolume: MniVolumeData | null = null;
+  private mniHeadVolume: MniVolumeData | null = null;
   private showMriPlane = true;
+  private protectiveOpacityScale = 0.68;
+  private layerPeelLevel = 0;
 
   private regions = new Map<string, RegionEntry>();
   private parcelTable: string[] = [];
@@ -126,6 +141,7 @@ export class BrainScene {
   private selectedId: string | null = null;
   private activeScenario: FunctionalScenario = FUNCTIONAL_SCENARIOS[0];
   private isolatedId: string | null = null;
+  private holoTimeUniform = { value: 0 };
 
   // Camera animation state
   private camAnim: {
@@ -183,8 +199,8 @@ export class BrainScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.065;
-    this.controls.minDistance = 2.4;
-    this.controls.maxDistance = 13.5;
+    this.controls.minDistance = 2.2;
+    this.controls.maxDistance = 17.5;
     this.controls.autoRotate = this.autoRotate;
     this.controls.autoRotateSpeed = 0.55;
     this.controls.target.set(0, -0.08, 0);
@@ -294,6 +310,88 @@ export class BrainScene {
     this.scene.add(this.particles);
   }
 
+  private createHoloMaterial(info: BrainRegionInfo): THREE.ShaderMaterial {
+    const baseHex = info.isCortex ? '#0ea5e9' : info.functionalColor;
+    const rimHex = info.isCortex ? '#7dd3fc' : '#f8fafc';
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: this.holoTimeUniform,
+        uBaseColor: { value: new THREE.Color(baseHex) },
+        uRimColor: { value: new THREE.Color(rimHex) },
+        uAccentColor: { value: new THREE.Color(0x000000) },
+        uAccentStrength: { value: 0 },
+        uOpacity: { value: info.isCortex ? 0.58 : 0.86 },
+        uIsCortex: { value: info.isCortex ? 1.0 : 0.0 },
+      },
+      vertexShader: /* glsl */ `
+        #include <common>
+        #include <clipping_planes_pars_vertex>
+        varying vec3 vWorldPos;
+        varying vec3 vViewNormal;
+        varying vec3 vViewDir;
+        varying float vShade;
+        void main() {
+          #include <begin_vertex>
+          vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
+          vWorldPos = worldPosition.xyz;
+          vec4 mvPosition = viewMatrix * worldPosition;
+          vViewNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(-mvPosition.xyz);
+          vShade = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+          gl_Position = projectionMatrix * mvPosition;
+          #include <clipping_planes_vertex>
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        #include <common>
+        #include <clipping_planes_pars_fragment>
+        uniform float uTime;
+        uniform vec3 uBaseColor;
+        uniform vec3 uRimColor;
+        uniform vec3 uAccentColor;
+        uniform float uAccentStrength;
+        uniform float uOpacity;
+        uniform float uIsCortex;
+        varying vec3 vWorldPos;
+        varying vec3 vViewNormal;
+        varying vec3 vViewDir;
+        varying float vShade;
+        void main() {
+          #include <clipping_planes_fragment>
+          vec3 N = normalize(vViewNormal);
+          if (!gl_FrontFacing) N = -N;
+          vec3 V = normalize(vViewDir);
+          float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+          float fresnel = pow(1.0 - ndotv, 2.0);
+
+          // Procedural crisp holographic scanlines + subtle contour grid (zero GL_LINES overhead!)
+          float lineY = smoothstep(0.41, 0.49, abs(fract(vWorldPos.y * 13.0) - 0.5));
+          float lineXZ = smoothstep(0.43, 0.495, abs(fract((vWorldPos.x + vWorldPos.z) * 8.5) - 0.5));
+          float grid = max(lineY * 0.55, lineXZ * 0.35);
+
+          // Gentle animated scan beam sweeping vertically
+          float scanWave = pow(0.5 + 0.5 * sin(vWorldPos.y * 5.2 - uTime * 2.4), 10.0) * 0.42;
+
+          // Combine base depth + sulcal detail + Fresnel rim + holographic grid
+          float sulcBoost = mix(0.42, 1.15, clamp(vShade * 1.4, 0.0, 1.0));
+          vec3 col = uBaseColor * (0.35 + 0.55 * sulcBoost);
+          col = mix(col, uRimColor, clamp(fresnel * 0.85 + grid * 0.45 + scanWave, 0.0, 1.0));
+          col = mix(col, uAccentColor * 1.35 + vec3(0.18), clamp(uAccentStrength, 0.0, 0.88));
+
+          float alphaBase = mix(0.24, 0.52, 1.0 - uIsCortex);
+          float alpha = clamp((alphaBase + fresnel * 0.62 + grid * 0.24 + scanWave * 0.3 + uAccentStrength * 0.32) * uOpacity, 0.08, 0.96);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      clipping: true,
+      clippingPlanes: this.sliceAxis === 'none' ? [] : [this.clipPlane],
+    });
+  }
+
   private createRegionEntry(info: BrainRegionInfo, geoResult: RegionGeometryResult): RegionEntry {
     applyRegionVertexColors(
       geoResult,
@@ -301,23 +399,34 @@ export class BrainScene {
       this.darkenHex(info.functionalColor, 0.36)
     );
 
+    const isEye = info.id === 'eyes_optic';
+    const isProt = Boolean(info.isProtectiveLayer);
+
     const material = new THREE.MeshPhysicalMaterial({
       vertexColors: true,
-      roughness: info.isFluid ? 0.16 : info.isCortex ? 0.5 : 0.44,
+      roughness: info.isFluid ? 0.16 : isEye ? 0.18 : isProt ? 0.42 : info.isCortex ? 0.5 : 0.44,
       metalness: 0.04,
-      clearcoat: info.isFluid ? 0.75 : info.isCortex ? 0.28 : 0.22,
-      clearcoatRoughness: info.isFluid ? 0.15 : 0.42,
+      clearcoat: info.isFluid ? 0.75 : isEye ? 0.92 : isProt ? 0.32 : info.isCortex ? 0.28 : 0.22,
+      clearcoatRoughness: info.isFluid || isEye ? 0.12 : 0.42,
       side: THREE.DoubleSide,
-      transparent: Boolean(info.isFluid),
-      opacity: info.isFluid ? 0.56 : 1,
+      transparent: Boolean(info.isFluid || isProt),
+      opacity: info.isFluid ? 0.56 : isProt ? (info.defaultOpacity ?? 0.38) : 1,
+      depthWrite: !info.isFluid && !isProt,
       emissive: new THREE.Color(0x000000),
       emissiveIntensity: 0,
       clippingPlanes: this.sliceAxis === 'none' ? [] : [this.clipPlane],
     });
 
-    const mesh = new THREE.Mesh(geoResult.geometry, material);
+    const holoMaterial = this.createHoloMaterial(info);
+    const initialVisible = info.defaultVisible !== undefined ? info.defaultVisible : true;
+
+    const mesh = new THREE.Mesh(
+      geoResult.geometry,
+      this.renderMode === 'wireframe' ? holoMaterial : material
+    );
     mesh.userData.regionId = info.id;
-    mesh.renderOrder = info.isCortex ? 2 : 1;
+    mesh.visible = initialVisible;
+    mesh.renderOrder = isProt ? 10 + (info.layerOrder ?? 0) : info.isCortex ? 2 : 1;
 
     const [ox, oy, oz] = info.explodeOffset;
     const targetPos = new THREE.Vector3(
@@ -333,7 +442,8 @@ export class BrainScene {
       geoResult,
       mesh,
       material,
-      visible: true,
+      holoMaterial,
+      visible: initialVisible,
       targetPos,
     };
     this.regions.set(info.id, entry);
@@ -341,6 +451,13 @@ export class BrainScene {
   }
 
   private async initAtlasUpgrade(): Promise<void> {
+    // Load protective head/skull/meninges layers + full-head MRI volume in parallel
+    const headPromise = loadHeadLayersData().catch((err) => {
+      console.warn('Head & meninges layers unavailable.', err);
+      return null;
+    });
+
+    let loadedMain = false;
     try {
       const brainder = await loadBrainderData();
       this.parcelTable = brainder.parcelTable;
@@ -361,19 +478,62 @@ export class BrainScene {
         }
       }
 
+      const headData = await headPromise;
+      if (headData) {
+        this.mniHeadVolume = headData.headVolume;
+        const parcelOffset = this.parcelTable.length;
+        if (headData.parcels.length > 0) {
+          this.parcelTable = [...this.parcelTable, ...headData.parcels];
+        }
+        for (const [id, geoResult] of Object.entries(headData.geometries)) {
+          const info = REGION_MAP[id];
+          if (!info) continue;
+          if (geoResult.parcelIdAttr && parcelOffset > 0) {
+            for (let k = 0; k < geoResult.parcelIdAttr.length; k++) {
+              geoResult.parcelIdAttr[k] = geoResult.parcelIdAttr[k] + parcelOffset;
+            }
+          }
+          const existing = this.regions.get(id);
+          if (existing) {
+            const oldGeo = existing.mesh.geometry;
+            existing.geoResult = geoResult;
+            existing.mesh.geometry = geoResult.geometry;
+            oldGeo.dispose();
+          } else {
+            this.createRegionEntry(info, geoResult);
+          }
+        }
+      }
+
+      // Register optic pathway interactive sub-parcels (Eyeball, Optic Nerve, Chiasm, Tract, LGN, Colliculus, Radiations)
+      const eyesEntry = this.regions.get('eyes_optic');
+      if (eyesEntry?.geoResult.parcelIdAttr) {
+        const opticOffset = this.parcelTable.length;
+        this.parcelTable = [...this.parcelTable, ...OPTIC_PARCELS];
+        for (let k = 0; k < eyesEntry.geoResult.parcelIdAttr.length; k++) {
+          eyesEntry.geoResult.parcelIdAttr[k] = eyesEntry.geoResult.parcelIdAttr[k] + opticOffset;
+        }
+      }
+
       this.refreshMaterials();
       if (this.sliceAxis !== 'none') {
         this.updateMriSlicePlane();
       }
       this.callbacks.onAtlasLoaded?.({
-        label: brainder.volume ? 'FreeSurfer · 68 Áreas + T1' : 'FreeSurfer · 68 Áreas',
+        label: headData
+          ? 'FreeSurfer · Z-Anatomy + T1'
+          : brainder.volume
+            ? 'FreeSurfer · 68 Áreas + T1'
+            : 'FreeSurfer · 68 Áreas',
         isBrainder: true,
-        triangleCount: brainder.manifest.totalTriangles,
+        triangleCount: brainder.manifest.totalTriangles + (headData?.manifest.totalTriangles ?? 0),
       });
-      return;
+      loadedMain = true;
     } catch (err) {
       console.warn('FreeSurfer Brainder assets unavailable; falling back to MNI152.', err);
     }
+
+    if (loadedMain) return;
 
     try {
       const mni = await loadMni152Data();
@@ -430,6 +590,14 @@ export class BrainScene {
       thalamus: buildThalamusGeometry(),
       hippocampus: buildHippocampusGeometry(),
       hypothalamus: buildHypothalamusGeometry(),
+      // Missing encephalic & cranial neuro-sensory organs (aligned to Brainder/MNI152 + Z-Anatomy orbits)
+      eyes_optic: buildEyesAndOpticPathway(),
+      pituitary_gland: buildPituitaryGland(),
+      pineal_gland: buildPinealGland(),
+      olfactory_system: buildOlfactorySystem(),
+      fornix_mammillary: buildFornixAndMammillary(),
+      circle_of_willis: buildCircleOfWillis(),
+      choroid_plexus: buildChoroidPlexus(),
     };
 
     for (const info of BRAIN_REGIONS) {
@@ -601,12 +769,26 @@ export class BrainScene {
 
     let chosen = validHits[0];
 
+    // Allow clicking smoothly through ghosted/translucent outer protective layers (< 55% opacity)
+    // to pick the eyeballs or brain regions inside, while still clicking solid outer layers directly!
+    const chosenId = chosen.object.userData.regionId as string | undefined;
+    if (chosenId && REGION_MAP[chosenId]?.isProtectiveLayer && this.protectiveOpacityScale < 0.78) {
+      const innerHit = validHits.find((h) => {
+        const id = h.object.userData.regionId as string;
+        return id && !REGION_MAP[id]?.isProtectiveLayer;
+      });
+      if (innerHit) {
+        chosen = innerHit;
+      }
+    }
+
     // In X-Ray or very low cortex opacity, allow clicking directly through translucent cortex to pick deep structures!
     const cortexTranslucent = this.renderMode === 'xray' || this.cortexOpacity < 0.36;
     if (cortexTranslucent) {
       const deepHit = validHits.find((h) => {
         const id = h.object.userData.regionId as string;
-        return id && !REGION_MAP[id]?.isCortex;
+        const r = id ? REGION_MAP[id] : undefined;
+        return r && !r.isCortex && !r.isProtectiveLayer;
       });
       if (deepHit) {
         chosen = deepHit;
@@ -638,7 +820,7 @@ export class BrainScene {
     const region = id ? REGION_MAP[id] : null;
     this.callbacks.onSelectRegion(region, parcelKey);
 
-    if (prev !== id && (this.cortexOpacity < 0.99 || this.renderMode === 'xray')) {
+    if (prev !== id && (this.cortexOpacity < 0.99 || this.renderMode === 'xray' || this.renderMode === 'wireframe')) {
       this.refreshMaterials();
     }
 
@@ -664,14 +846,17 @@ export class BrainScene {
   }
 
   public setCameraPreset(preset: CameraPreset): void {
+    const headOn = this.hasOuterHeadLayerVisible();
+    const d = headOn ? 1.56 : 1.0;
+    const ty = headOn ? -1.08 : -0.08;
     const presets: Record<CameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
-      'lateral-left': { pos: [7.4, 0.25, 0.1], target: [0, -0.05, 0] },
-      'lateral-right': { pos: [-7.4, 0.25, 0.1], target: [0, -0.05, 0] },
-      frontal: { pos: [0.05, 0.35, 7.2], target: [0, -0.05, 0] },
-      posterior: { pos: [0.05, 0.25, -7.2], target: [0, -0.08, 0] },
-      superior: { pos: [0.0, 7.4, 0.35], target: [0, 0, 0] },
-      inferior: { pos: [0.0, -7.2, 0.75], target: [0, -0.25, 0] },
-      reset: { pos: [6.8, 2.1, 4.9], target: [0, -0.1, 0] },
+      'lateral-left': { pos: [7.4 * d, ty + 0.25, 0.1], target: [0, ty, 0] },
+      'lateral-right': { pos: [-7.4 * d, ty + 0.25, 0.1], target: [0, ty, 0] },
+      frontal: { pos: [0.0, ty + 0.15, 7.6 * d], target: [0, ty, 0] },
+      posterior: { pos: [0.0, ty + 0.25, -7.4 * d], target: [0, ty, 0] },
+      superior: { pos: [0.0, 7.6 * d, 0.35], target: [0, 0, 0] },
+      inferior: { pos: [0.0, -7.4 * d, 0.75], target: [0, -0.35, 0] },
+      reset: { pos: [6.8 * d, headOn ? 0.8 : 1.5, 5.4 * d], target: [0, ty, 0] },
     };
     const p = presets[preset];
     this.animateCameraTo(
@@ -724,6 +909,42 @@ export class BrainScene {
     this.refreshMaterials();
   }
 
+  public setProtectiveOpacity(scale: number): void {
+    this.protectiveOpacityScale = Math.max(0.15, Math.min(1, scale));
+    this.refreshMaterials();
+  }
+
+  public setLayerPeelLevel(level: number): void {
+    this.layerPeelLevel = Math.max(0, Math.min(6, Math.round(level)));
+    for (const entry of this.regions.values()) {
+      if (entry.info.isProtectiveLayer && entry.info.layerOrder !== undefined) {
+        const vis = entry.info.layerOrder <= this.layerPeelLevel;
+        entry.visible = vis;
+        entry.mesh.visible = vis;
+      }
+    }
+    this.updateSliceRingScale();
+    if (this.sliceAxis !== 'none') {
+      this.updateMriSlicePlane();
+    }
+  }
+
+  public getLayerPeelLevel(): number {
+    return this.layerPeelLevel;
+  }
+
+  private hasOuterHeadLayerVisible(): boolean {
+    for (const id of ['dura_mater', 'cranium', 'periosteum', 'head_skin']) {
+      if (this.regions.get(id)?.visible) return true;
+    }
+    return false;
+  }
+
+  private updateSliceRingScale(): void {
+    const s = this.hasOuterHeadLayerVisible() ? 1.18 : 1.0;
+    this.sliceRingMesh.scale.setScalar(s);
+  }
+
   public setSlice(axis: SliceAxis, normalizedPos: number, invert: boolean): void {
     this.sliceAxis = axis;
     this.slicePosition = normalizedPos * 2.25; // world units range [-2.25, +2.25]
@@ -756,19 +977,25 @@ export class BrainScene {
     for (const entry of this.regions.values()) {
       entry.material.clippingPlanes = planes;
       entry.material.needsUpdate = true;
+      entry.holoMaterial.clippingPlanes = planes;
+      entry.holoMaterial.needsUpdate = true;
     }
 
     this.updateMriSlicePlane();
   }
 
   private updateMriSlicePlane(): void {
-    if (this.sliceAxis === 'none' || !this.mniVolume) {
+    const activeVolume =
+      this.hasOuterHeadLayerVisible() && this.mniHeadVolume ? this.mniHeadVolume : this.mniVolume;
+
+    if (this.sliceAxis === 'none' || !activeVolume) {
       this.mriSliceMesh.visible = false;
       this.callbacks.onSliceUpdated?.({ axis: this.sliceAxis, canvas: null, mniMm: 0 });
       return;
     }
 
-    const slice = this.mniVolume.renderSlice(this.sliceAxis as MniSliceAxis, this.slicePosition);
+    this.updateSliceRingScale();
+    const slice = activeVolume.renderSlice(this.sliceAxis as MniSliceAxis, this.slicePosition);
     this.callbacks.onSliceUpdated?.({
       axis: this.sliceAxis,
       canvas: slice.canvas,
@@ -820,23 +1047,35 @@ export class BrainScene {
     if (!visible && this.isolatedId === id) {
       this.isolatedId = null;
     }
+    if (entry.info.isProtectiveLayer && this.sliceAxis !== 'none') {
+      this.updateMriSlicePlane();
+    }
   }
 
   public getRegionVisibility(id: string): boolean {
     return this.regions.get(id)?.visible ?? false;
   }
 
-  public showAllRegions(): void {
+  public showAllRegions(includeProtectiveLayers = false): void {
     this.isolatedId = null;
     for (const entry of this.regions.values()) {
-      entry.visible = true;
-      entry.mesh.visible = true;
+      const vis = entry.info.isProtectiveLayer ? includeProtectiveLayers : true;
+      entry.visible = vis;
+      entry.mesh.visible = vis;
+    }
+    if (!includeProtectiveLayers) {
+      this.layerPeelLevel = 0;
+    }
+    this.updateSliceRingScale();
+    if (this.sliceAxis !== 'none') {
+      this.updateMriSlicePlane();
     }
   }
 
   public toggleCortexVisibility(hide: boolean): void {
     this.isolatedId = null;
     for (const entry of this.regions.values()) {
+      if (entry.info.isProtectiveLayer) continue;
       if (entry.info.isCortex) {
         entry.visible = !hide;
         entry.mesh.visible = !hide;
@@ -905,21 +1144,37 @@ export class BrainScene {
     if (!entry) return;
     entry.material.emissive.set(colorHex);
     entry.material.emissiveIntensity = 1.1;
+    entry.holoMaterial.uniforms.uAccentColor.value.set(colorHex);
+    entry.holoMaterial.uniforms.uAccentStrength.value = 1.0;
   }
 
   private refreshMaterials(): void {
+    const isHolo = this.renderMode === 'wireframe';
+
     for (const entry of this.regions.values()) {
-      const { info, geoResult, material } = entry;
+      const { info, geoResult, material, holoMaterial, mesh } = entry;
 
       if (this.renderMode === 'anatomical') {
         applyRegionVertexColors(geoResult, info.anatomicalColor, info.sulcusColor);
       } else if (this.renderMode === 'atlas' && geoResult.parcelIdAttr && this.parcelTable.length > 0) {
-        applyParcelVertexColors(geoResult, this.parcelTable, getParcelColor);
-      } else if (this.renderMode === 'wireframe') {
-        applyRegionVertexColors(geoResult, '#38bdf8', '#1e3a8a');
+        if ((info.id === 'head_skin' || info.id === 'eyes_optic' || info.id === 'cranium') && geoResult.customColors) {
+          applyRegionVertexColors(geoResult, info.anatomicalColor, info.sulcusColor);
+        } else {
+          applyParcelVertexColors(geoResult, this.parcelTable, getParcelColor);
+        }
+      } else if (isHolo) {
+        applyRegionVertexColors(
+          { ...geoResult, customColors: undefined },
+          '#38bdf8',
+          '#0c4a6e'
+        );
       } else if (this.renderMode === 'xray') {
-        if (info.isCortex) {
-          applyRegionVertexColors(geoResult, '#7dd3fc', '#0c4a6e');
+        if (info.isCortex || info.isProtectiveLayer) {
+          applyRegionVertexColors(
+            { ...geoResult, customColors: undefined },
+            '#7dd3fc',
+            '#0c4a6e'
+          );
         } else {
           applyRegionVertexColors(
             geoResult,
@@ -936,29 +1191,76 @@ export class BrainScene {
         );
       }
 
-      const isWire = this.renderMode === 'wireframe';
-      material.wireframe = isWire;
+      if (isHolo) {
+        mesh.material = holoMaterial;
+        const holoOpacity = info.isProtectiveLayer
+          ? Math.min(0.42, (info.defaultOpacity ?? 0.35) * this.protectiveOpacityScale)
+          : info.isCortex
+            ? Math.min(this.cortexOpacity, 0.65)
+            : info.isFluid
+              ? 0.55
+              : 0.92;
+        holoMaterial.uniforms.uOpacity.value =
+          info.id === this.selectedId ? Math.max(holoOpacity, 0.95) : holoOpacity;
+        continue;
+      }
+
+      mesh.material = material;
+      material.wireframe = false;
 
       let targetOpacity = 1;
-      if (info.isFluid) {
-        targetOpacity = this.renderMode === 'xray' ? 0.44 : this.renderMode === 'wireframe' ? 0.65 : 0.56;
+      if (info.isProtectiveLayer) {
+        // Scale protective layer opacity smoothly: translucent showcase by default, fully solid at 100%
+        const baseOp = info.defaultOpacity ?? 0.36;
+        if (this.protectiveOpacityScale >= 0.95 && (info.id === 'cranium' || info.id === 'head_skin' || info.id === 'dura_mater')) {
+          targetOpacity = 1.0;
+        } else {
+          targetOpacity = Math.min(0.95, baseOp * (0.35 + this.protectiveOpacityScale * 1.35));
+        }
+        if (this.renderMode === 'xray') {
+          targetOpacity = Math.min(targetOpacity, 0.22);
+        }
+      } else if (info.isFluid) {
+        targetOpacity = this.renderMode === 'xray' ? 0.44 : 0.56;
       } else if (this.renderMode === 'xray') {
         targetOpacity = info.isCortex ? Math.min(this.cortexOpacity, 0.14) : 0.96;
-      } else if (this.renderMode === 'wireframe') {
-        targetOpacity = info.isCortex ? Math.min(this.cortexOpacity, 0.52) : 0.85;
       } else {
         targetOpacity = info.isCortex ? this.cortexOpacity : 1;
       }
 
-      if (info.id === this.selectedId && !info.isFluid && this.renderMode !== 'wireframe') {
+      if (info.id === this.selectedId && !info.isFluid && !info.isProtectiveLayer) {
         targetOpacity = Math.max(targetOpacity, 0.96);
       }
 
       material.opacity = targetOpacity;
       material.transparent = targetOpacity < 0.99;
       material.depthWrite = targetOpacity >= 0.88;
-      material.roughness = info.isFluid ? 0.16 : this.renderMode === 'anatomical' ? 0.46 : 0.5;
-      material.clearcoat = info.isFluid ? 0.78 : this.renderMode === 'anatomical' ? 0.4 : 0.25;
+      material.roughness = info.isFluid
+        ? 0.16
+        : info.id === 'eyes_optic'
+          ? 0.2
+          : info.id === 'head_skin'
+            ? 0.58
+            : info.id === 'cranium'
+              ? 0.52
+              : info.isProtectiveLayer
+                ? 0.42
+                : this.renderMode === 'anatomical'
+                  ? 0.46
+                  : 0.5;
+      material.clearcoat = info.isFluid
+        ? 0.78
+        : info.id === 'eyes_optic'
+          ? 0.85
+          : info.id === 'head_skin'
+            ? 0.08
+            : info.id === 'cranium'
+              ? 0.14
+              : info.id === 'pia_mater'
+                ? 0.75
+                : this.renderMode === 'anatomical'
+                  ? 0.4
+                  : 0.25;
       material.needsUpdate = true;
     }
   }
@@ -985,6 +1287,8 @@ export class BrainScene {
     this.controls.update();
 
     // 2) Smoothly interpolate explode offsets & emissive neural highlights
+    this.holoTimeUniform.value = elapsed;
+    const isHoloMode = this.renderMode === 'wireframe';
     const activeRegionSet = new Set(this.activeScenario.activeRegions);
     const activePathwaySet = new Set(this.activeScenario.activePathways);
     const pulseWave = 0.5 + 0.5 * Math.sin(elapsed * 3.4);
@@ -1010,12 +1314,22 @@ export class BrainScene {
       }
 
       const targetColor = new THREE.Color(targetEmissiveHex);
-      entry.material.emissive.lerp(targetColor, Math.min(1, dt * 7));
-      entry.material.emissiveIntensity = THREE.MathUtils.lerp(
-        entry.material.emissiveIntensity,
-        targetIntensity,
-        Math.min(1, dt * 7)
-      );
+      if (isHoloMode) {
+        const uAccent = entry.holoMaterial.uniforms.uAccentColor.value as THREE.Color;
+        uAccent.lerp(targetColor, Math.min(1, dt * 7));
+        entry.holoMaterial.uniforms.uAccentStrength.value = THREE.MathUtils.lerp(
+          entry.holoMaterial.uniforms.uAccentStrength.value as number,
+          targetIntensity * 1.45,
+          Math.min(1, dt * 7)
+        );
+      } else {
+        entry.material.emissive.lerp(targetColor, Math.min(1, dt * 7));
+        entry.material.emissiveIntensity = THREE.MathUtils.lerp(
+          entry.material.emissiveIntensity,
+          targetIntensity,
+          Math.min(1, dt * 7)
+        );
+      }
     }
 
     // 3) Animate neural pathways & synaptic action potential orbs

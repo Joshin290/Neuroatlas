@@ -1,5 +1,5 @@
 // NeuroAtlas 3D lightweight Service Worker for offline atlas caching & PWA installability
-const CACHE_NAME = 'neuroatlas-3d-v1';
+const CACHE_NAME = 'neuroatlas-3d-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -27,6 +27,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.zbin') ||
     url.pathname.endsWith('.bin') ||
     url.pathname.includes('/brainder/') ||
+    url.pathname.includes('/layers/') ||
     url.pathname.includes('/mni/');
 
   if (isAtlasAsset) {

@@ -9,6 +9,8 @@ export interface RegionGeometryResult {
   interiorAttr: Float32Array;
   /** Optional per-vertex index into Brainder Desikan-Killiany / subcortical parcel table */
   parcelIdAttr?: Uint8Array;
+  /** Optional baked per-vertex RGB colors (e.g., detailed sclera/iris/pupil eyeball) */
+  customColors?: Float32Array;
 }
 
 interface Vec3 {
@@ -786,7 +788,11 @@ export function applyRegionVertexColors(
   baseHex: string,
   sulcusHex: string
 ): void {
-  const { geometry, sulcusAttr, interiorAttr } = result;
+  const { geometry, sulcusAttr, interiorAttr, customColors } = result;
+  if (customColors) {
+    geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(customColors), 3));
+    return;
+  }
   const count = sulcusAttr.length;
   const colors = new Float32Array(count * 3);
 

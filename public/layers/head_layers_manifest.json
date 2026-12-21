@@ -1,0 +1,186 @@
+{
+  "source": "MNI152_T1_1mm.nii.gz (Meninges) + Z-Anatomy CC BY-SA 4.0 (Cranium, Periosteum & Symmetrical Head)",
+  "totalVertices": 102892,
+  "totalTriangles": 204292,
+  "rawBytes": 2418988,
+  "compressedBytes": 1985345,
+  "meshFile": "head_layers.zbin",
+  "parcels": [
+    "head_cranium",
+    "head_eyelids",
+    "head_nose",
+    "head_mouth",
+    "head_ears",
+    "head_jaw"
+  ],
+  "regions": {
+    "pia_mater": {
+      "vertexCount": 18983,
+      "indexCount": 114174,
+      "indexType": "u16",
+      "posOffset": 0,
+      "normOffset": 113900,
+      "sulcOffset": 170852,
+      "idxOffset": 189836,
+      "colorOffset": -1,
+      "parcelOffset": -1,
+      "bounds": {
+        "min": [
+          -1.7594,
+          -1.929,
+          -2.2151
+        ],
+        "max": [
+          1.7228,
+          1.7852,
+          2.1757
+        ]
+      },
+      "centroid": [
+        -0.018,
+        -0.063,
+        -0.131
+      ]
+    },
+    "arachnoid_mater": {
+      "vertexCount": 16893,
+      "indexCount": 101280,
+      "indexType": "u16",
+      "posOffset": 418184,
+      "normOffset": 519544,
+      "sulcOffset": 570224,
+      "idxOffset": 587120,
+      "colorOffset": -1,
+      "parcelOffset": -1,
+      "bounds": {
+        "min": [
+          -1.8132,
+          -1.9274,
+          -2.2378
+        ],
+        "max": [
+          1.7691,
+          1.8149,
+          2.2058
+        ]
+      },
+      "centroid": [
+        -0.016,
+        -0.035,
+        -0.125
+      ]
+    },
+    "dura_mater": {
+      "vertexCount": 18259,
+      "indexCount": 108912,
+      "indexType": "u16",
+      "posOffset": 789680,
+      "normOffset": 899236,
+      "sulcOffset": 954016,
+      "idxOffset": 972276,
+      "colorOffset": -1,
+      "parcelOffset": -1,
+      "bounds": {
+        "min": [
+          -1.8666,
+          -1.9286,
+          -2.291
+        ],
+        "max": [
+          1.8226,
+          1.8687,
+          2.259
+        ]
+      },
+      "centroid": [
+        -0.016,
+        -0.037,
+        -0.128
+      ]
+    },
+    "cranium": {
+      "vertexCount": 22046,
+      "indexCount": 131991,
+      "indexType": "u16",
+      "posOffset": 1190100,
+      "normOffset": 1322376,
+      "sulcOffset": 1388516,
+      "idxOffset": 1410564,
+      "colorOffset": 1674548,
+      "parcelOffset": -1,
+      "bounds": {
+        "min": [
+          -2.042,
+          -3.5034,
+          -2.6621
+        ],
+        "max": [
+          2.0006,
+          2.1846,
+          2.8797
+        ]
+      },
+      "centroid": [
+        -0.025,
+        -1.183,
+        0.754
+      ]
+    },
+    "periosteum": {
+      "vertexCount": 2176,
+      "indexCount": 12528,
+      "indexType": "u16",
+      "posOffset": 1740688,
+      "normOffset": 1753744,
+      "sulcOffset": 1760272,
+      "idxOffset": 1762448,
+      "colorOffset": -1,
+      "parcelOffset": -1,
+      "bounds": {
+        "min": [
+          -2.0735,
+          -1.7685,
+          -2.6937
+        ],
+        "max": [
+          2.0316,
+          2.22,
+          2.5529
+        ]
+      },
+      "centroid": [
+        -0.029,
+        0.384,
+        -0.244
+      ]
+    },
+    "head_skin": {
+      "vertexCount": 24535,
+      "indexCount": 143991,
+      "indexType": "u16",
+      "posOffset": 1787504,
+      "normOffset": 1934716,
+      "sulcOffset": 2008324,
+      "idxOffset": 2032860,
+      "colorOffset": 2320844,
+      "parcelOffset": 2394452,
+      "bounds": {
+        "min": [
+          -2.5573,
+          -4.8984,
+          -2.7582
+        ],
+        "max": [
+          2.5173,
+          2.2844,
+          3.3199
+        ]
+      },
+      "centroid": [
+        -0.018,
+        -1.463,
+        0.537
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ Aplicación web interactiva en **TypeScript + Vite + Three.js** para explorar la
 
 ## Características principales
 
-- **Modelo 3D de ultra-alta definición (FreeSurfer / Desikan-Killiany):** 21 estructuras anatómicas reales (**845 972 triángulos**) incluyendo las **68 áreas corticales** (`pial_DK`) y **30 mallas subcorticales y ventriculares** (cerebelo, tronco encefálico, cuerpo calloso, tálamo, hipocampo, amígdala, ganglios basales, diencéfalo ventral y sistema ventricular).
+- **Modelo 3D de ultra-alta definición (FreeSurfer / Desikan-Killiany + Z-Anatomy):** 21 estructuras cerebrales reales (**845 972 triángulos**), **68 áreas corticales** (`pial_DK`), **30 mallas subcorticales y ventriculares**, órganos y vías encefálicas (ojos y vía visual completa con decusación en X del **quiasma óptico**, NGL, colículos superiores y **radiaciones ópticas / Asa de Meyer**, hipófisis, glándula pineal, sistema olfatorio, fórnix/mamilares, Polígono de Willis y **plexo coroideo**) y **6 capas protectoras pelables** (piamadre, aracnoides, duramadre con hoz y tentorio, **cráneo anatómico completo Z-Anatomy**, periostio y **cabeza humana simétrica Z-Anatomy**).
 - **5 modos de visualización:** *Lóbulos*, *Atlas 68 Áreas*, *Anatómico*, *Rayos X* y *Holograma*.
 - **Inspección exacta al clic y hover:** muestra el giro cortical o subnúcleo exacto bajo el cursor (p. ej. *Giro Precentral · BA 4*, *Pars Opercularis / Broca · BA 44*, *Núcleo Caudado*) junto con funciones, áreas de Brodmann, conexiones y nota clínica.
 - **Cortes reales de resonancia magnética T1 (MNI152):** planos *Sagital*, *Coronal* y *Axial* con textura T1 real sobre el corte 3D y vista previa 2D sincronizada en milímetros estereotácticos.
@@ -65,3 +65,9 @@ Cada vez que hagas `git push` a `main`, GitHub Pages compilará y actualizará e
   - Fonov V, Evans AC, Botteron K, Almli CR, McKinstry RC, Collins DL; Brain Development Cooperative Group (2011). *Unbiased average age-appropriate atlases for pediatric studies.* **NeuroImage**, 54(1), 313–327. https://doi.org/10.1016/j.neuroimage.2010.07.033
   - Mazziotta J, Toga A, Evans A, et al. (2001). *A probabilistic atlas and reference system for the human brain: International Consortium for Brain Mapping (ICBM).* **Philos Trans R Soc Lond B Biol Sci**, 356(1412), 1293–1322. https://doi.org/10.1098/rstb.2001.0915
   - Grabner G, Janke AL, Budge MM, Smith D, Pruessner J, Collins DL (2006). *Symmetric atlasing and model based segmentation: an application to the hippocampus in older adults.* **MICCAI**, 9(Pt 2), 58–66. https://doi.org/10.1007/11866763_8
+
+### 3. Atlas Anatómico 3D Abierto — Z-Anatomy (Cabeza, Cráneo y Órbitas)
+- **Obra original:** *Z-Anatomy* por **Gauthier Kervyn** y colaboradores (derivado de *BodyParts3D / DBCLS*) — https://www.z-anatomy.com/
+- **Licencia:** [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/)
+- **Citas:**
+  - Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K (2009). *BodyParts3D: 3D structure database for anatomical concepts.* **Nucleic Acids Research**, 37(Database issue), D782–D785. https://doi.org/10.1093/nar/gkn613

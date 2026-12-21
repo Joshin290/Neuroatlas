@@ -124,16 +124,40 @@
             />
           </div>
           <div class="quick-visibility-row">
-            <button id="btn-show-all" class="mini-btn">Mostrar todo</button>
+            <button id="btn-show-all" class="mini-btn">Solo encéfalo</button>
+            <button id="btn-toggle-head" class="mini-btn accent-mini" title="Mostrar/ocultar cabeza, cráneo y meninges">👤 Cabeza y capas</button>
             <button id="btn-peel-cortex" class="mini-btn">Ocultar corteza</button>
             <button id="btn-left-hemi" class="mini-btn" title="Mostrar/ocultar hemisferio izquierdo">Hem. Izq.</button>
             <button id="btn-right-hemi" class="mini-btn" title="Mostrar/ocultar hemisferio derecho">Hem. Der.</button>
+            <button id="btn-toggle-eyes" class="mini-btn" title="Mostrar/ocultar ojos y vía óptica">👁 Ojos</button>
           </div>
           <div id="structure-list" class="structure-list"></div>
         </div>
 
         <!-- Tab 2: Dissection & Slicing Tools -->
         <div id="tab-tools" class="tab-content">
+          <div class="control-group layer-peel-card">
+            <div class="control-header">
+              <label for="slider-layer-peel">Capas Protectoras y Cabeza</label>
+              <span id="val-layer-peel" class="mono-val">Solo encéfalo</span>
+            </div>
+            <input id="slider-layer-peel" type="range" min="0" max="6" step="1" value="0" />
+            <div class="layer-steps-legend">
+              <span>Encéfalo</span>
+              <span>Meninges</span>
+              <span>Cráneo</span>
+              <span>Cabeza</span>
+            </div>
+            <div class="control-header" style="margin-top:4px;">
+              <label for="slider-layer-opacity">Opacidad de Capas Externas</label>
+              <span id="val-layer-opacity" class="mono-val">68%</span>
+            </div>
+            <input id="slider-layer-opacity" type="range" min="15" max="100" value="68" />
+            <p class="control-hint">Agrega o pela progresivamente: Piamadre → Aracnoides → Duramadre → Cráneo → Periostio → Piel/Cabeza.</p>
+          </div>
+
+          <div class="divider"></div>
+
           <div class="control-group">
             <div class="control-header">
               <label for="slider-explode">Vista Explodida (Separación)</label>
@@ -298,7 +322,7 @@
 
           <div class="modal-body">
             <p class="refs-intro">
-              <strong>NeuroAtlas 3D</strong> integra geometría neuroanatómica real de ultra-alta definición junto con un volumen estereotáctico de resonancia magnética T1, procedentes de las siguientes dos fuentes científicas:
+              <strong>NeuroAtlas 3D</strong> integra geometría neuroanatómica real de ultra-alta definición, un volumen estereotáctico de resonancia magnética T1 y anatomía craneofacial simétrica de código abierto, procedentes de las siguientes tres fuentes científicas:
             </p>
 
             <!-- Source 1: Brainder / FreeSurfer -->
@@ -364,7 +388,7 @@
                 <span class="license-pill mni">MNI152 · 1 mm</span>
               </div>
               <p class="ref-usage">
-                <strong>Uso en el modelo:</strong> Volumen estructural T1 isotrópico de 1 mm (<code>MNI152_T1_1mm_brain.nii.gz</code> y máscara cerebral) empleado para los cortes anatómicos reales de resonancia magnética en vivo (Sagital, Coronal y Axial) y la alineación al sistema estereotáctico MNI en milímetros.
+                <strong>Uso en el modelo:</strong> Volúmenes estructurales T1 isotrópicos de 1 mm (<code>MNI152_T1_1mm.nii.gz</code>, <code>MNI152_T1_1mm_brain.nii.gz</code> y máscara cerebral) empleados para reconstruir las capas meníngeas (piamadre, aracnoides, duramadre con hoz y tentorio), calibrar el espacio estereotáctico y generar los cortes anatómicos reales de resonancia magnética T1 en vivo (Sagital, Coronal y Axial).
               </p>
               <ul class="ref-citations">
                 <li>
@@ -389,6 +413,50 @@
                   <em>MICCAI</em>, 9(Pt 2), 58–66.
                 </li>
               </ul>
+            </section>
+
+            <!-- Source 3: Z-Anatomy -->
+            <section class="ref-source-card">
+              <div class="ref-source-head">
+                <div class="ref-source-num">3</div>
+                <div>
+                  <h3>Atlas Anatómico 3D Abierto — Z-Anatomy (Cabeza, Cráneo y Órbitas)</h3>
+                  <p class="ref-source-sub">
+                    Proyecto comunitario iniciado por <strong>Gauthier Kervyn</strong> (derivado de BodyParts3D / DBCLS) ·
+                    <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener noreferrer">z-anatomy.com</a> ·
+                    <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  </p>
+                </div>
+                <a
+                  class="license-pill"
+                  href="https://creativecommons.org/licenses/by-sa/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Creative Commons Attribution-ShareAlike 4.0 International"
+                >
+                  CC BY-SA 4.0
+                </a>
+              </div>
+              <p class="ref-usage">
+                <strong>Uso en el modelo:</strong> Mallas anatómicas simétricas extraídas de <code>Startup.blend</code> para el busto craneofacial completo (regiones superficiales de la cabeza y cuello con párpados abiertos, nariz, boca/labios, pabellones auriculares y mentón), el cráneo óseo completo (neurocráneo, viscerocráneo, órbitas, mandíbula y dentadura), la membrana perióstica y la calibración geométrica exacta de los globos oculares.
+              </p>
+              <ul class="ref-citations">
+                <li>
+                  <strong>Kervyn G, et al.</strong> (Z-Anatomy Open Source 3D Atlas of Human Anatomy).
+                  <a href="https://www.z-anatomy.com/" target="_blank" rel="noopener noreferrer">https://www.z-anatomy.com/</a> — basado en <em>BodyParts3D</em> (Database Center for Life Science, DBCLS, Tokio).
+                </li>
+                <li>
+                  <strong>Mitsuhashi N, Fujieda K, Tamura T, Kawamoto S, Takagi T, Okubo K</strong> (2009).
+                  <a href="https://doi.org/10.1093/nar/gkn613" target="_blank" rel="noopener noreferrer">
+                    BodyParts3D: 3D structure database for anatomical concepts.
+                  </a>
+                  <em>Nucleic Acids Research</em>, 37(Database issue), D782–D785.
+                </li>
+              </ul>
+              <p class="ref-license-note">
+                Atribución requerida: Los modelos anatómicos de Z-Anatomy están publicados bajo licencia
+                <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)</a>.
+              </p>
             </section>
           </div>
 

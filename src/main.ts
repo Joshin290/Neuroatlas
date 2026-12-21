@@ -30,6 +30,11 @@ const structureListEl = document.getElementById('structure-list') as HTMLElement
 const structureSearchInput = document.getElementById('structure-search') as HTMLInputElement;
 
 // Sliders & Controls
+const sliderLayerPeel = document.getElementById('slider-layer-peel') as HTMLInputElement;
+const valLayerPeel = document.getElementById('val-layer-peel') as HTMLElement;
+const sliderLayerOpacity = document.getElementById('slider-layer-opacity') as HTMLInputElement;
+const valLayerOpacity = document.getElementById('val-layer-opacity') as HTMLElement;
+const btnToggleHead = document.getElementById('btn-toggle-head') as HTMLButtonElement;
 const sliderExplode = document.getElementById('slider-explode') as HTMLInputElement;
 const valExplode = document.getElementById('val-explode') as HTMLElement;
 const sliderCortexOpacity = document.getElementById('slider-cortex-opacity') as HTMLInputElement;
@@ -164,13 +169,34 @@ const brainScene = new BrainScene(canvasContainer, labelsLayer, {
   },
 });
 
+const LAYER_LEVEL_LABELS = [
+  'Solo encéfalo',
+  '+ Piamadre',
+  '+ Aracnoides',
+  '+ Duramadre',
+  '+ Cráneo',
+  '+ Periostio',
+  '+ Piel y Cabeza',
+];
+
+function applyLayerPeelUI(level: number): void {
+  sliderLayerPeel.value = String(level);
+  valLayerPeel.textContent = LAYER_LEVEL_LABELS[level] ?? 'Solo encéfalo';
+  btnToggleHead.classList.toggle('active', level > 0);
+  btnToggleHead.textContent = level > 0 ? '👤 Ocultar cabeza' : '👤 Cabeza y capas';
+  brainScene.setLayerPeelLevel(level);
+  renderStructureList(structureSearchInput.value);
+}
+
 // ==================== RENDER STRUCTURES LIST ====================
 function renderStructureList(filter = ''): void {
   const q = filter.trim().toLowerCase();
   const categories: RegionCategory[] = [
     'Corteza Cerebral',
     'Estructuras Profundas',
+    'Órganos y Vías Encefálicas',
     'Cerebelo y Tronco',
+    'Meninges, Cráneo y Cabeza',
   ];
 
   const selectedId = brainScene.getSelectedRegionId();
@@ -214,11 +240,15 @@ function renderStructureList(filter = ''): void {
         if (!brainScene.getRegionVisibility(r.id)) {
           brainScene.setRegionVisibility(r.id, true);
         }
-        // If deep structure or hidden cortical region (insula/cingulate) selected while cortex is opaque, make cortex translucent
+        // If deep structure or hidden cortical region (insula/cingulate/pituitary/pineal/fornix/willis) selected while cortex is opaque, make cortex translucent
         const isHiddenInside =
           r.category === 'Estructuras Profundas' ||
           r.id.startsWith('insula_') ||
-          r.id.startsWith('cingulate_');
+          r.id.startsWith('cingulate_') ||
+          r.id === 'pituitary_gland' ||
+          r.id === 'pineal_gland' ||
+          r.id === 'fornix_mammillary' ||
+          r.id === 'circle_of_willis';
         if (isHiddenInside && Number(sliderCortexOpacity.value) > 35) {
           sliderCortexOpacity.value = '22';
           valCortexOpacity.textContent = '22%';
@@ -460,13 +490,38 @@ structureSearchInput.addEventListener('input', () => {
 // Quick visibility buttons
 document.getElementById('btn-show-all')?.addEventListener('click', () => {
   cortexHidden = false;
-  brainScene.showAllRegions();
+  brainScene.showAllRegions(false);
+  applyLayerPeelUI(0);
   sliderCortexOpacity.value = '100';
   valCortexOpacity.textContent = '100%';
   brainScene.setCortexOpacity(1);
   const peelBtn = document.getElementById('btn-peel-cortex');
   if (peelBtn) peelBtn.textContent = 'Ocultar corteza';
   renderStructureList(structureSearchInput.value);
+});
+
+btnToggleHead.addEventListener('click', () => {
+  const nextLevel = brainScene.getLayerPeelLevel() > 0 ? 0 : 6;
+  applyLayerPeelUI(nextLevel);
+  if (nextLevel === 6) {
+    brainScene.setCameraPreset('reset');
+  }
+});
+
+document.getElementById('btn-toggle-eyes')?.addEventListener('click', () => {
+  const nextVis = !brainScene.getRegionVisibility('eyes_optic');
+  brainScene.setRegionVisibility('eyes_optic', nextVis);
+  renderStructureList(structureSearchInput.value);
+});
+
+sliderLayerPeel.addEventListener('input', () => {
+  applyLayerPeelUI(Number(sliderLayerPeel.value));
+});
+
+sliderLayerOpacity.addEventListener('input', () => {
+  const v = Number(sliderLayerOpacity.value);
+  valLayerOpacity.textContent = `${v}%`;
+  brainScene.setProtectiveOpacity(v / 100);
 });
 
 document.getElementById('btn-peel-cortex')?.addEventListener('click', (e) => {
@@ -630,6 +685,8 @@ btnCopyRefs.addEventListener('click', async () => {
     '   - Fonov V, Evans AC, Botteron K, et al. (2011). Unbiased average age-appropriate atlases for pediatric studies. NeuroImage, 54(1), 313-327.',
     '   - Mazziotta J, Toga A, Evans A, et al. (2001). A probabilistic atlas and reference system for the human brain: International Consortium for Brain Mapping (ICBM). Philos Trans R Soc Lond B Biol Sci, 356(1412), 1293-1322.',
     '   - Grabner G, Janke AL, Budge MM, et al. (2006). Symmetric atlasing and model based segmentation: an application to the hippocampus in older adults. MICCAI, 9(Pt 2), 58-66.',
+    '3. Z-Anatomy Open Source 3D Atlas of Human Anatomy (Gauthier Kervyn et al., CC BY-SA 4.0): https://www.z-anatomy.com/',
+    '   - Mitsuhashi N, Fujieda K, Tamura T, et al. (2009). BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Research, 37(Database issue), D782-D785.',
   ].join('\n');
 
   try {

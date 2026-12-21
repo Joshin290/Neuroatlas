@@ -405,6 +405,84 @@ const SUBCORTICAL_PARCELS: Record<string, ParcelInfo> = {
     function: 'Respiración, frecuencia cardíaca, vigilia y origen de pares craneales.',
     color: '#fbbf24',
   },
+  head_cranium: {
+    name: 'Frente, Mejillas y Cuero Cabelludo',
+    brodmann: 'Región craneofacial',
+    function: 'Cobertura cutánea del neurocráneo, arcos superciliares y pómulos.',
+    color: '#dfb9a2',
+  },
+  head_eyelids: {
+    name: 'Párpados Superiores e Inferiores (Fisura Palpebral)',
+    brodmann: 'Palpebrae superior et inferior',
+    function: 'Protección mecánica del globo ocular, parpadeo reflejo y distribución lagrimal.',
+    color: '#d4a38d',
+  },
+  head_nose: {
+    name: 'Nariz (Puente, Dorso, Alas y Fosas Nasales)',
+    brodmann: 'Nasus externus',
+    function: 'Entrada aérea respiratoria y conducción olfatoria hacia la lámina cribosa (PC I).',
+    color: '#ddb099',
+  },
+  head_mouth: {
+    name: 'Boca, Labios y Filtro Nasal',
+    brodmann: 'Os et Labia oris',
+    function: 'Articulación fonatoria del habla (área de Broca / PC VII-XII), deglución y expresión facial.',
+    color: '#c87d76',
+  },
+  head_ears: {
+    name: 'Pabellones Auriculares (Hélix, Concha y Lóbulo)',
+    brodmann: 'Auricula (Oído externo)',
+    function: 'Captación direccional de ondas sonoras hacia el conducto auditivo y la corteza auditiva (Heschl).',
+    color: '#d6a992',
+  },
+  head_jaw: {
+    name: 'Mandíbula y Mentón',
+    brodmann: 'Mandibula et Mentum',
+    function: 'Tercio facial inferior: soporte masticatorio, articulación del habla y contorno facial.',
+    color: '#d9b09a',
+  },
+  optic_eyeball: {
+    name: 'Globo Ocular (Retina Nasal y Temporal)',
+    brodmann: 'Bulbus oculi · Retina',
+    function: 'Captación óptica; la retina nasal proyecta al hemisferio contralateral (cruza en el quiasma) y la temporal al ipsilateral.',
+    color: '#e2e8f0',
+  },
+  optic_nerve: {
+    name: 'Nervio Óptico (Par Craneal II)',
+    brodmann: 'Nervus opticus (PC II)',
+    function: 'Transporta los axones ganglionares nasales y temporales de cada ojo hasta el quiasma óptico.',
+    color: '#38bdf8',
+  },
+  optic_chiasm: {
+    name: 'Quiasma Óptico (Decusación en X)',
+    brodmann: 'Chiasma opticum',
+    function: 'Cruce en X de las fibras de la retina nasal (azul = campo visual derecho; coral = campo izquierdo) para unir ambos hemicampos visuales.',
+    color: '#f97316',
+  },
+  optic_tract: {
+    name: 'Cintilla Óptica (Tracto Óptico)',
+    brodmann: 'Tractus opticus',
+    function: 'Lleva toda la información del hemicampo visual contralateral desde el quiasma hasta el núcleo geniculado lateral.',
+    color: '#2563eb',
+  },
+  optic_lgn: {
+    name: 'Núcleo Geniculado Lateral (NGL · Tálamo)',
+    brodmann: 'Corpus geniculatum laterale',
+    function: 'Estación de relevo talámica visual de 6 capas que organiza la señal retiniana hacia las radiaciones ópticas.',
+    color: '#1d4ed8',
+  },
+  optic_colliculus: {
+    name: 'Colículo Superior, Núcleo Pretectal y Supraquiasmático',
+    brodmann: 'Reflejos visuales y reloj circadiano',
+    function: 'Coordina movimientos oculares sacádicos (colículo superior), reflejo pupilar a la luz (pretectal) y ritmo circadiano (supraquiasmático).',
+    color: '#22d3ee',
+  },
+  optic_radiation: {
+    name: 'Radiación Óptica (Asa de Meyer → Corteza Visual V1)',
+    brodmann: 'Radiatio optica (Tracto geniculocalcarino)',
+    function: 'Abanico de fibras que rodea el asta temporal (Asa de Meyer) y llega a la corteza visual primaria (V1 / pericalcarina).',
+    color: '#6366f1',
+  },
 };
 
 export function getParcelInfo(parcelKey: string | null | undefined): ParcelInfo | null {

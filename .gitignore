@@ -6,6 +6,7 @@ dist/
 # Raw neuroanatomy source datasets at project root (keep public/brainder/!)
 /brainder/
 /MNI_152-*/
+/Z-Anatomy/
 
 # Unused intermediate fallback mesh (production uses brainder_brain.zbin + mni152_volume.bin)
 public/mni/mni152_brain.bin
